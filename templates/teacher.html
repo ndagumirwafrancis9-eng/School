@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Teacher Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: 'Poppins', sans-serif;
+  background: #f8f9ff;
+  padding: 20px;
+}
+.header {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  padding: 25px;
+  border-radius: 20px;
+  margin-bottom: 25px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 10px 30px rgba(102,126,234,0.3);
+}
+.header h1 { font-size: 22px; font-weight: 700; }
+.logout-btn {
+  background: rgba(255,255,255,0.2);
+  border: 2px solid white;
+  color: white;
+  padding: 8px 16px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: all 0.3s;
+}
+.logout-btn:hover { background: white; color: #667eea; }
+.card {
+  background: white;
+  padding: 22px;
+  border-radius: 18px;
+  margin: 15px 0;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+  border: 1px solid #f0f0f0;
+  transition: transform 0.2s;
+}
+.card:hover { transform: translateY(-3px); }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 20px;
+}
+input, select, button {
+  width: 100%;
+  padding: 12px 14px;
+  margin: 8px 0;
+  border: 2px solid #e8e8e8;
+  border-radius: 10px;
+  font-size: 14px;
+  font-family: 'Poppins';
+  transition: all 0.3s;
+}
+input:focus, select:focus {
+  border-color: #667eea;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(102,126,234,0.1);
+}
+button {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border: none;
+  cursor: pointer;
+  font-weight: 600;
+  margin-top: 10px;
+}
+button:hover { opacity: 0.9; transform: translateY(-1px); }
+.btn-secondary {
+  background: linear-gradient(135deg, #30cfd0 0%, #330867 100%);
+  width: auto;
+  padding: 10px 20px;
+  font-size: 13px;
+}
+.item-list {
+  max-height: 260px;
+  overflow-y: auto;
+  margin-top: 12px;
+}
+.item {
+  padding: 12px;
+  background: linear-gradient(135deg, #f8f9ff 0%, #f0f2ff 100%);
+  margin: 8px 0;
+  border-radius: 10px;
+  font-size: 14px;
+  border-left: 3px solid #667eea;
+}
+h2 {
+  color: #667eea;
+  margin-bottom: 15px;
+  font-size: 18px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+select { background: white; cursor: pointer; }
+.analytics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 20px;
+}
+</style>
+</head>
+<body>
+<div class="header">
+  <h1>👨‍🏫 Ubuntu-Class Teacher Dashboard - {{username}}</h1>
+  <button class="logout-btn" onclick="logout()">Logout</button>
+</div>
+<div class="card">
+  <h2>📚 Select Class + Subject</h2>
+  <select id="classSelector" onchange="loadClassData()">
+    <option value="">-- Choose class + subject --</option>
+  </select>
+</div>
+
+<!-- Analytics + Export PDF -->
+<div class="card" id="analyticsSection">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; flex-wrap: wrap; gap: 10px;">
+    <h2>📊 Class Analytics Overview</h2>
+    <button class="btn-secondary" onclick="exportPDF()">📄 Export PDF Report</button>
+  </div>
+
+  <div class="analytics-grid">
+    <div class="card">
+      <h2>📊 Today's Attendance</h2>
+      <div style="display: flex; justify-content: center; align-items: center; gap: 20px; flex-wrap: wrap;">
+        <div style="position: relative; width: 130px; height: 130px;">
+          <svg width="130" height="130">
+            <circle cx="65" cy="65" r="55" stroke="#e8e8e8" stroke-width="10" fill="none"/>
+            <circle id="attendanceCircle" cx="65" cy="65" r="55" stroke="url(#grad1)" stroke-width="10"
+                    fill="none" stroke-dasharray="346" stroke-dashoffset="346"
+                    transform="rotate(-90 65 65)" style="transition: stroke-dashoffset 1s ease;"/>
+            <defs>
+              <linearGradient id="grad1" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" style="stop-color:#667eea;stop-opacity:1" />
+                <stop offset="100%" style="stop-color:#764ba2;stop-opacity:1" />
+              </linearGradient>
+            </defs>
+          </svg>
+          <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center;">
+            <div id="percentText" style="font-size: 28px; font-weight: 700; color: #667eea;">0%</div>
+            <div style="font-size: 11px; color: #888;">Present</div>
+          </div>
+        </div>
+        <div>
+          <div style="margin: 6px 0; font-size: 14px;">🟢 <b id="presentCount">0</b></div>
+          <div style="margin: 6px 0; font-size: 14px;">🔴 <b id="absentCount">0</b></div>
+          <div style="margin: 6px 0; font-size: 14px;">👥 <b id="totalCount">0</b></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>📈 Average Score</h2>
+      <div style="display: flex; justify-content: center; align-items: center; gap: 20px; flex-wrap: wrap;">
+        <div style="position: relative; width: 130px; height: 130px;">
+          <svg width="130" height="130">
+            <circle cx="65" cy="65" r="55" stroke="#e8e8e8" stroke-width="10" fill="none"/>
+            <circle id="scoreCircle" cx="65" cy="65" r="55" stroke="url(#grad2)" stroke-width="10"
+                    fill="none" stroke-dasharray="346" stroke-dashoffset="346"
+                    transform="rotate(-90 65 65)" style="transition: stroke-dashoffset 1s ease;"/>
+            <defs>
+              <linearGradient id="grad2" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" style="stop-color:#fa709a;stop-opacity:1" />
+                <stop offset="100%" style="stop-color:#fee140;stop-opacity:1" />
+              </linearGradient>
+            </defs>
+          </svg>
+          <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center;">
+            <div id="avgScore" style="font-size: 28px; font-weight: 700; color: #fa709a;">0%</div>
+            <div style="font-size: 11px; color: #888;">Average</div>
+          </div>
+        </div>
+        <div>
+          <div style="margin: 6px 0; font-size: 14px;">📊 <b id="avgScoreText">0%</b></div>
+          <div style="margin: 6px 0; font-size: 14px;">📝 <b id="gradedCount">0</b></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>📤 Submission Rate</h2>
+      <div style="display: flex; justify-content: center; align-items: center; gap: 20px; flex-wrap: wrap;">
+        <div style="position: relative; width: 130px; height: 130px;">
+          <svg width="130" height="130">
+            <circle cx="65" cy="65" r="55" stroke="#e8e8e8" stroke-width="10" fill="none"/>
+            <circle id="completionCircle" cx="65" cy="65" r="55" stroke="url(#grad3)" stroke-width="10"
+                    fill="none" stroke-dasharray="346" stroke-dashoffset="346"
+                    transform="rotate(-90 65 65)" style="transition: stroke-dashoffset 1s ease;"/>
+            <defs>
+              <linearGradient id="grad3" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" style="stop-color:#30cfd0;stop-opacity:1" />
+                <stop offset="100%" style="stop-color:#330867;stop-opacity:1" />
+              </linearGradient>
+            </defs>
+          </svg>
+          <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center;">
+            <div id="completionRate" style="font-size: 28px; font-weight: 700; color: #30cfd0;">0%</div>
+            <div style="font-size: 11px; color: #888;">Submitted</div>
+          </div>
+        </div>
+        <div>
+          <div style="margin: 6px 0; font-size: 13px;">📄 <b id="submittedCount">0</b>/<b id="totalStudents">0</b></div>
+          <div style="margin: 6px 0; font-size: 12px; color: #888;" id="latestAssign">Latest</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="grid">
+  <div class="card">
+    <h2>📋 My Assignments</h2>
+    <div class="item-list" id="classList"></div>
+  </div>
+
+  <div class="card">
+    <h2>📋 Class Register</h2>
+    <div class="item-list" id="registerList">
+      <div class="item">Select a class + subject first</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>📝 Create Assignment</h2>
+    <input id="assignTitle" placeholder="Assignment Title">
+    <input id="assignClass" type="hidden">
+    <input id="assignCourse" type="hidden">
+    <input id="assignDeadline" type="date">
+    <button onclick="createAssignment()">Post Assignment</button>
+    <div class="item-list" id="assignList"></div>
+  </div>
+
+  <div class="card">
+    <h2>📊 Gradebook</h2>
+    <div style="display: flex; gap: 10px;">
+      <input id="gradeStudent" placeholder="Student ID" type="number" style="flex: 1;">
+      <input id="gradeAssign" placeholder="Assignment ID" type="number" style="flex: 1;">
+      <input id="gradeScore" placeholder="Score 0-100" type="number" style="flex: 1;">
+    </div>
+    <button onclick="submitGrade()">Submit Grade</button>
+    <button class="btn-secondary" onclick="exportCSV()">📊 Download Gradebook CSV</button>
+    <div class="item-list" id="gradeList"></div>
+  </div>
+
+  <div class="card">
+    <h2>✅ Attendance</h2>
+    <input id="attStudent" placeholder="Student ID" type="number">
+    <input id="attClass" type="hidden">
+    <select id="attStatus"><option>Present</option><option>Absent</option></select>
+    <button onclick="logAttendance()">Record Attendance</button>
+  </div>
+</div>
+
+<script>
+const userId = {{user_id}};
+let selectedClassId = null;
+let selectedCourseId = null;
+let allAssignments = [];
+
+async function logout() {
+  await fetch('/api/logout', {method: 'POST'});
+  window.location.href = '/';
+}
+
+async function loadClasses() {
+  const res = await fetch('/api/teacher_classes');
+  const myClasses = await res.json();
+
+  classSelector.innerHTML = '<option value="">-- Choose class + subject --</option>' +
+    myClasses.map(c => `<option value="${c.class_id}" data-course="${c.course_id}">${c.class_name} - ${c.course_name}</option>`).join('');
+
+  classList.innerHTML = myClasses.length > 0
+   ? myClasses.map(c => `<div class="item">${c.class_id}. ${c.class_name} - ${c.course_name}</div>`).join('')
+    : '<div class="item">No classes assigned</div>';
+}
+
+async function loadClassData() {
+  const opt = classSelector.options[classSelector.selectedIndex];
+  selectedClassId = classSelector.value;
+  selectedCourseId = opt.getAttribute('data-course');
+
+  if(!selectedClassId) {
+    assignList.innerHTML = '<div class="item">Select a class + subject first</div>';
+    gradeList.innerHTML = '<div class="item">Select a class + subject first</div>';
+    registerList.innerHTML = '<div class="item">Select a class + subject first</div>';
+    return;
+  }
+
+  assignClass.value = selectedClassId;
+  assignCourse.value = selectedCourseId;
+  attClass.value = selectedClassId;
+
+  await loadAssignments();
+  await loadGrades();
+  await loadRegister();
+  await loadAttendanceStats();
+  await loadAvgScore();
+  await loadCompletionRate();
+}
+
+async function loadRegister() {
+  if(!selectedClassId) return;
+  const res = await fetch(`/api/class/${selectedClassId}/students`);
+  const students = await res.json();
+  if(students.error) {
+    registerList.innerHTML = `<div class="item" style="color:red">${students.error}</div>`;
+    return;
+  }
+  registerList.innerHTML = students.length > 0
+   ? `<div class="item"><b>📊 Total: ${students.length} students</b></div>` +
+      students.map(s => `<div class="item">${s.id}. ${s.username}</div>`).join('')
+    : '<div class="item">No students enrolled</div>';
+}
+
+async function loadAttendanceStats() {
+  if(!selectedClassId) return;
+  const res = await fetch(`/api/class/${selectedClassId}/attendance_stats`);
+  const data = await res.json();
+
+  presentCount.textContent = data.present;
+  absentCount.textContent = data.absent;
+  totalCount.textContent = data.total;
+  percentText.textContent = data.percent + '%';
+
+  const offset = 346 - (346 * data.percent / 100);
+  attendanceCircle.style.strokeDashoffset = offset;
+}
+
+async function loadAvgScore() {
+  if(!selectedClassId) return;
+  const res = await fetch(`/api/class/${selectedClassId}/avg_score`);
+  const data = await res.json();
+
+  avgScore.textContent = data.avg + '%';
+  avgScoreText.textContent = data.avg + '%';
+  gradedCount.textContent = data.count;
+
+  const offset = 346 - (346 * data.avg / 100);
+  scoreCircle.style.strokeDashoffset = offset;
+}
+
+async function loadCompletionRate() {
+  if(!selectedClassId) return;
+  const res = await fetch(`/api/class/${selectedClassId}/completion_rate`);
+  const data = await res.json();
+
+  completionRate.textContent = data.rate + '%';
+  submittedCount.textContent = data.submitted;
+  totalStudents.textContent = data.total;
+  latestAssign.textContent = data.assignment || 'No assignment';
+
+  const offset = 346 - (346 * data.rate / 100);
+  completionCircle.style.strokeDashoffset = offset;
+}
+
+async function createAssignment() {
+  if(!selectedClassId) return alert('Select class + subject first');
+  if(!assignTitle.value ||!assignDeadline.value) return alert('Fill title + deadline');
+
+  await fetch('/api/assignments', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({
+      title: assignTitle.value,
+      class_id: selectedClassId,
+      course_id: selectedCourseId,
+      deadline: assignDeadline.value
+    })
+  });
+  assignTitle.value = ''; assignDeadline.value = '';
+  loadAssignments();
+}
+
+async function loadAssignments() {
+  const res = await fetch('/api/assignments');
+  allAssignments = await res.json();
+  const classAssigns = allAssignments.filter(a => a.class_id == selectedClassId && a.course_id == selectedCourseId);
+  assignList.innerHTML = classAssigns.length > 0
+   ? classAssigns.map(a => `<div class="item">ID ${a.id}: ${a.title} - Due ${a.deadline}</div>`).join('')
+    : '<div class="item">No assignments for this subject</div>';
+}
+
+async function submitGrade() {
+  if(!selectedClassId) return alert('Select class + subject first');
+  if(!gradeStudent.value ||!gradeAssign.value ||!gradeScore.value) return alert('Fill all fields');
+
+  await fetch('/api/grades', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({
+      student_id: gradeStudent.value,
+      assignment_id: gradeAssign.value,
+      score: gradeScore.value
+    })
+  });
+  gradeStudent.value = ''; gradeScore.value = '';
+  loadGrades();
+  loadAvgScore();
+}
+
+async function loadGrades() {
+  const res = await fetch('/api/grades');
+  const grades = await res.json();
+  const classAssignIds = allAssignments.filter(a => a.class_id == selectedClassId && a.course_id == selectedCourseId).map(a => a.id);
+  const classGrades = grades.filter(g => classAssignIds.includes(g.assignment_id));
+  gradeList.innerHTML = classGrades.length > 0
+   ? classGrades.map(g => `<div class="item">Student ${g.student_id} - Assign ${g.assignment_id}: ${g.score}%</div>`).join('')
+    : '<div class="item">No grades yet</div>';
+}
+
+async function logAttendance() {
+  if(!selectedClassId) return alert('Select class + subject first');
+  if(!attStudent.value) return alert('Enter Student ID');
+
+  await fetch('/api/attendance', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({
+      student_id: attStudent.value,
+      class_id: selectedClassId,
+      status: attStatus.value
+    })
+  });
+  attStudent.value = '';
+  alert('Attendance recorded!');
+  loadAttendanceStats();
+}
+
+// NEW: Export Analytics PDF
+async function exportPDF() {
+  const { jsPDF } = window.jspdf;
+
+  const className = classSelector.options[classSelector.selectedIndex].text;
+  const today = new Date().toLocaleDateString();
+
+  const element = document.getElementById('analyticsSection');
+  const canvas = await html2canvas(element, { scale: 2, backgroundColor: '#f8f9ff' });
+  const imgData = canvas.toDataURL('image/png');
+
+  const pdf = new jsPDF('p', 'mm', 'a4');
+  const pdfWidth = pdf.internal.pageSize.getWidth();
+  const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+
+  pdf.setFontSize(20);
+  pdf.setTextColor(102, 126, 234);
+  pdf.text('SmartSchool LMS - Class Analytics Report', 14, 20);
+
+  pdf.setFontSize(12);
+  pdf.setTextColor(100);
+  pdf.text(`Class: ${className}`, 14, 30);
+  pdf.text(`Date: ${today}`, 14, 37);
+  pdf.text(`Teacher: {{username}}`, 14, 44);
+
+  pdf.addImage(imgData, 'PNG', 14, 55, pdfWidth - 28, pdfHeight - 40);
+
+  pdf.setFontSize(10);
+  pdf.setTextColor(150);
+  pdf.text('Generated by SmartSchool LMS', 14, pdf.internal.pageSize.getHeight() - 10);
+
+  pdf.save(`Analytics_${className}_${today.replace(/\//g, '-')}.pdf`);
+  alert('PDF exported successfully!');
+}
+
+// NEW: Export Gradebook CSV
+async function exportCSV() {
+  if(!selectedClassId) return alert('Select class + subject first');
+
+  const res = await fetch('/api/grades');
+  const grades = await res.json();
+  const classAssignIds = allAssignments.filter(a => a.class_id == selectedClassId && a.course_id == selectedCourseId).map(a => a.id);
+  const classGrades = grades.filter(g => classAssignIds.includes(g.assignment_id));
+
+  if(classGrades.length === 0) return alert('No grades to export');
+
+  let csv = 'Student ID,Assignment ID,Score\n';
+  classGrades.forEach(g => {
+    csv += `${g.student_id},${g.assignment_id},${g.score}\n`;
+  });
+
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `Gradebook_Class${selectedClassId}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+loadClasses();
+</script>
+</body>
+</html>

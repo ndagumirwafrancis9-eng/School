@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Admin Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Poppins', sans-serif; background: #f8f9ff; padding: 20px; }
+.header { 
+  background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); 
+  color: white; 
+  padding: 25px; 
+  border-radius: 20px; 
+  margin-bottom: 25px; 
+  display: flex; 
+  justify-content: space-between;
+  box-shadow: 0 10px 30px rgba(250,112,154,0.3);
+}
+.header h1 { font-size: 22px; font-weight: 700; }
+.logout-btn {
+  background: rgba(255,255,255,0.2);
+  border: 2px solid white;
+  color: white;
+  padding: 8px 16px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: 600;
+}
+.card { 
+  background: white; 
+  padding: 22px; 
+  border-radius: 18px; 
+  margin: 15px 0; 
+  box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+  border-top: 4px solid;
+}
+.card:nth-child(1) { border-top-color: #667eea; }
+.card:nth-child(2) { border-top-color: #fa709a; }
+.card:nth-child(3) { border-top-color: #30cfd0; }
+.card:nth-child(4) { border-top-color: #a8edea; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+input, select, textarea, button { 
+  width: 100%; 
+  padding: 12px 14px; 
+  margin: 8px 0; 
+  border: 2px solid #e8e8e8; 
+  border-radius: 10px; 
+  font-family: 'Poppins';
+}
+button { 
+  background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); 
+  color: white; 
+  border: none; 
+  cursor: pointer; 
+  font-weight: 600;
+}
+.item-list { max-height: 200px; overflow-y: auto; margin-top: 12px; }
+.item { 
+  padding: 10px; 
+  background: #f8f9ff; 
+  margin: 6px 0; 
+  border-radius: 8px; 
+  font-size: 13px;
+  border-left: 3px solid #fa709a;
+}
+h2 { color: #333; margin-bottom: 15px; font-size: 18px; font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="header">
+  <h1>👑 Admin Dashboard - {{username}}</h1>
+  <button class="logout-btn" onclick="logout()">Logout</button>
+</div>
+
+<div class="grid">
+  <div class="card">
+    <h2>👥 User Management</h2>
+    <input id="newUser" placeholder="Username">
+    <input id="newPass" placeholder="Password" type="password">
+    <select id="newRole"><option value="Teacher">Teacher</option><option value="Student">Student</option></select>
+    <button onclick="createUser()">Create Account</button>
+    <div class="item-list" id="userList"></div>
+  </div>
+
+  <div class="card">
+    <h2>📚 Subjects</h2>
+    <input id="courseName" placeholder="Subject Name e.g Math">
+    <button onclick="addCourse()">Add Subject</button>
+    <div class="item-list" id="courseList"></div>
+  </div>
+
+  <div class="card">
+    <h2>🏫 Classes</h2>
+    <input id="className" placeholder="Class Name e.g Grade 8A">
+    <button onclick="createClass()">Create Class</button>
+    <div class="item-list" id="classList"></div>
+  </div>
+
+  <div class="card">
+    <h2>👨‍🏫 Assign Teacher</h2>
+    <select id="assignClass"></select>
+    <select id="assignCourse"></select>
+    <input id="assignTeacher" placeholder="Teacher ID" type="number">
+    <button onclick="assignTeacher()">Assign</button>
+  </div>
+
+  <div class="card">
+    <h2>👨‍🎓 Enroll Student</h2>
+    <input id="enrollStudent" placeholder="Student ID" type="number">
+    <input id="enrollClass" placeholder="Class ID" type="number">
+    <button onclick="enrollStudent()">Enroll</button>
+  </div>
+
+  <div class="card">
+    <h2>📢 Announcements</h2>
+    <textarea id="announcement" rows="3" placeholder="Announcement..."></textarea>
+    <button onclick="sendAnnouncement()">Send</button>
+    <div class="item-list" id="announceList"></div>
+  </div>
+</div>
+
+<script>
+// Same JS as before - unchanged
+async function logout() { await fetch('/api/logout', {method: 'POST'}); window.location.href = '/'; }
+async function createUser() {
+  await fetch('/api/users', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({username: newUser.value, password: newPass.value, role: newRole.value})});
+  newUser.value = ''; newPass.value = ''; loadUsers();
+}
+async function loadUsers() {
+  const res = await fetch('/api/users'); const users = await res.json();
+  userList.innerHTML = users.map(u => `<div class="item">${u.id}. ${u.username} - ${u.role}</div>`).join('');
+}
+async function addCourse() {
+  await fetch('/api/courses', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({name: courseName.value})});
+  courseName.value = ''; loadCourses();
+}
+async function loadCourses() {
+  const res = await fetch('/api/courses'); const courses = await res.json();
+  courseList.innerHTML = courses.map(c => `<div class="item">${c.id}. ${c.name}</div>`).join('');
+  assignCourse.innerHTML = courses.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+}
+async function createClass() {
+  await fetch('/api/classes', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({name: className.value})});
+  className.value = ''; loadClasses();
+}
+async function loadClasses() {
+  const res = await fetch('/api/classes'); const classes = await res.json();
+  classList.innerHTML = classes.map(c => `<div class="item">${c.id}. ${c.name}</div>`).join('');
+  assignClass.innerHTML = classes.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+}
+async function assignTeacher() {
+  await fetch('/api/assign_teacher', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({class_id: assignClass.value, course_id: assignCourse.value, teacher_id: assignTeacher.value})});
+  alert('Teacher assigned!');
+}
+async function enrollStudent() {
+  await fetch('/api/enroll', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({student_id: enrollStudent.value, class_id: enrollClass.value})});
+  alert('Enrolled!');
+}
+async function sendAnnouncement() {
+  await fetch('/api/announcements', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({text: announcement.value})});
+  announcement.value = ''; loadAnnouncements();
+}
+async function loadAnnouncements() {
+  const res = await fetch('/api/announcements'); const anns = await res.json();
+  announceList.innerHTML = anns.map(a => `<div class="item">📢 ${a.text} <small>${a.date}</small></div>`).join('');
+}
+loadUsers(); loadCourses(); loadClasses(); loadAnnouncements();
+</script>
+</body>
+</html>

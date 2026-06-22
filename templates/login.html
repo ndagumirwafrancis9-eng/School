@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Ubuntu Class</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: 'Poppins', 'Segoe UI', sans-serif;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.login-card {
+  background: rgba(255,255,255,0.15);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255,255,255,0.2);
+  padding: 40px 30px;
+  border-radius: 24px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+  width: 100%;
+  max-width: 380px;
+  animation: slideUp 0.6s ease;
+}
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.logo {
+  text-align: center;
+  font-size: 48px;
+  margin-bottom: 10px;
+}
+h1 {
+  color: white;
+  text-align: center;
+  font-size: 28px;
+  margin-bottom: 5px;
+  font-weight: 700;
+}
+.subtitle {
+  color: rgba(255,255,255,0.8);
+  text-align: center;
+  font-size: 14px;
+  margin-bottom: 30px;
+}
+input, select {
+  width: 100%;
+  padding: 14px 16px;
+  margin: 10px 0;
+  border: 2px solid rgba(255,255,255,0.3);
+  border-radius: 12px;
+  background: rgba(255,255,255,0.2);
+  color: white;
+  font-size: 15px;
+  outline: none;
+  transition: all 0.3s;
+}
+input::placeholder { color: rgba(255,255,255,0.7); }
+input:focus, select:focus {
+  border-color: white;
+  background: rgba(255,255,255,0.3);
+}
+select option { color: #333; }
+button {
+  width: 100%;
+  padding: 14px;
+  margin-top: 15px;
+  border: none;
+  border-radius: 12px;
+  background: white;
+  color: #667eea;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+}
+#error {
+  color: #ff6b6b;
+  font-size: 13px;
+  margin-top: 10px;
+  text-align: center;
+  font-weight: 600;
+}
+</style>
+</head>
+<body>
+<div class="login-card">
+  <div class="logo">🎓</div>
+  <h1>Ubuntu Class</h1>
+  <div class="subtitle">Next-Gen Learning Platform</div>
+  <input id="username" placeholder="Username">
+  <input id="password" placeholder="Password" type="password">
+  <select id="role">
+    <option value="Admin">👑 Admin</option>
+    <option value="Teacher">👨‍🏫 Teacher</option>
+    <option value="Student">👨‍🎓 Student</option>
+  </select>
+  <button onclick="login()">Sign In</button>
+  <div id="error"></div>
+</div>
+<script>
+async function login() {
+  const res = await fetch('/api/login', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({
+      username: username.value,
+      password: password.value,
+      role: role.value
+    })
+  });
+  const data = await res.json();
+  if(data.success) {
+    window.location.href = '/' + data.role.toLowerCase();
+  } else {
+    error.textContent = data.error;
+  }
+}
+</script>
+</body>
+</html>

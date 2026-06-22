@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Ubuntu-Class Student</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: 'Poppins', sans-serif;
+  background: #f8f9ff;
+  padding: 20px;
+}
+.header {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  padding: 25px;
+  border-radius: 20px;
+  margin-bottom: 25px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 10px 30px rgba(102,126,234,0.3);
+}
+.header h1 { font-size: 22px; font-weight: 700; }
+.logout-btn {
+  background: rgba(255,255,255,0.2);
+  border: 2px solid white;
+  color: white;
+  padding: 8px 16px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: all 0.3s;
+}
+.logout-btn:hover { background: white; color: #667eea; }
+.card {
+  background: white;
+  padding: 22px;
+  border-radius: 18px;
+  margin: 15px 0;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+  border: 1px solid #f0f0f0;
+  transition: transform 0.2s;
+}
+.card:hover { transform: translateY(-3px); }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 20px;
+}
+input, select, button {
+  width: 100%;
+  padding: 12px 14px;
+  margin: 8px 0;
+  border: 2px solid #e8e8e8;
+  border-radius: 10px;
+  font-size: 14px;
+  font-family: 'Poppins';
+  transition: all 0.3s;
+}
+input:focus, select:focus {
+  border-color: #667eea;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(102,126,234,0.1);
+}
+button {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border: none;
+  cursor: pointer;
+  font-weight: 600;
+  margin-top: 10px;
+}
+button:hover { opacity: 0.9; transform: translateY(-1px); }
+.item-list {
+  max-height: 280px;
+  overflow-y: auto;
+  margin-top: 12px;
+}
+.item {
+  padding: 12px;
+  background: linear-gradient(135deg, #f8f9ff 0%, #f0f2ff 100%);
+  margin: 8px 0;
+  border-radius: 10px;
+  font-size: 14px;
+  border-left: 3px solid #667eea;
+}
+h2 {
+  color: #667eea;
+  margin-bottom: 15px;
+  font-size: 18px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.badge {
+  display: inline-block;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  margin: 4px;
+  color: white;
+}
+.badge.gold { background: linear-gradient(135deg, #ffd700, #ff8c00); }
+.badge.green { background: linear-gradient(135deg, #43cea2, #185a9d); }
+.badge.purple { background: linear-gradient(135deg, #667eea, #764ba2); }
+.timeline-item {
+  border-left: 3px solid #667eea;
+  padding-left: 15px;
+  margin: 12px 0;
+  position: relative;
+}
+.timeline-item::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  background: #667eea;
+  border-radius: 50%;
+  position: absolute;
+  left: -6.5px;
+  top: 5px;
+}
+</style>
+</head>
+<body>
+<div class="header">
+  <h1>🎓 Ubuntu-Class Student Dashboard - {{username}}</h1>
+  <button class="logout-btn" onclick="logout()">Logout</button>
+</div>
+
+<div class="grid">
+  <div class="card">
+    <h2>📊 My Attendance</h2>
+    <div style="display: flex; justify-content: center; align-items: center; gap: 30px; flex-wrap: wrap;">
+      <div style="position: relative; width: 130px; height: 130px;">
+        <svg width="130" height="130">
+          <circle cx="65" cy="65" r="55" stroke="#e8e8e8" stroke-width="10" fill="none"/>
+          <circle id="studentCircle" cx="65" cy="65" r="55" stroke="url(#grad1)" stroke-width="10"
+                  fill="none" stroke-dasharray="346" stroke-dashoffset="346"
+                  transform="rotate(-90 65 65)" style="transition: stroke-dashoffset 1s ease;"/>
+          <defs>
+            <linearGradient id="grad1" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" style="stop-color:#667eea;stop-opacity:1" />
+              <stop offset="100%" style="stop-color:#764ba2;stop-opacity:1" />
+            </linearGradient>
+          </defs>
+        </svg>
+        <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center;">
+          <div id="studentPercent" style="font-size: 28px; font-weight: 700; color: #667eea;">0%</div>
+          <div style="font-size: 11px; color: #888;">Overall</div>
+        </div>
+      </div>
+      <div>
+        <div style="margin: 6px 0; font-size: 14px;">🟢 Present: <b id="studentPresent">0</b> days</div>
+        <div style="margin: 6px 0; font-size: 14px;">🔴 Absent: <b id="studentAbsent">0</b> days</div>
+        <div style="margin: 6px 0; font-size: 14px;">👥 Total: <b id="studentTotal">0</b> days</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>📈 My Performance Trend</h2>
+    <canvas id="trendChart" width="300" height="150" style="width: 100%; height: 150px;"></canvas>
+    <div style="margin-top: 10px; font-size: 13px; color: #888;">Last 5 assignments</div>
+  </div>
+
+  <div class="card">
+    <h2>🏆 Achievements</h2>
+    <div id="badges">
+      <div class="badge green">Loading...</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>🏅 Class Ranking</h2>
+    <div style="text-align: center; padding: 20px 0;">
+      <div id="rankNumber" style="font-size: 56px; font-weight: 700; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">#0</div>
+      <div style="font-size: 16px; color: #888; margin-top: 5px;">out of <b id="totalStudents">0</b> students</div>
+      <div style="margin-top: 15px; padding: 12px; background: linear-gradient(135deg, #f8f9ff 0%, #f0f2ff 100%); border-radius: 12px;">
+        <div style="font-size: 14px;">Your Average: <b id="myAvg">0%</b></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>📢 Announcements</h2>
+    <div class="item-list" id="announceList"></div>
+  </div>
+
+  <div class="card">
+    <h2>📋 My Timetable</h2>
+    <div class="item-list" id="scheduleList"></div>
+  </div>
+
+  <div class="card">
+    <h2>⏰ Upcoming Deadlines</h2>
+    <div id="deadlineTimeline"></div>
+  </div>
+
+  <div class="card">
+    <h2>📝 My Assignments</h2>
+    <div class="item-list" id="assignList"></div>
+  </div>
+
+  <div class="card">
+    <h2>📊 My Grades</h2>
+    <div class="item-list" id="gradeList"></div>
+  </div>
+
+  <div class="card">
+    <h2>📤 Submit Assignment</h2>
+    <input id="subAssign" placeholder="Assignment ID" type="number">
+    <input id="subFile" type="file">
+    <button onclick="submitWork()">Submit</button>
+  </div>
+</div>
+
+<script>
+const userId = {{user_id}};
+
+async function logout() {
+  await fetch('/api/logout', {method: 'POST'});
+  window.location.href = '/';
+}
+
+async function loadMyAttendance() {
+  const res = await fetch('/api/my_attendance_stats');
+  const data = await res.json();
+  studentPresent.textContent = data.present;
+  studentAbsent.textContent = data.absent;
+  studentTotal.textContent = data.total;
+  studentPercent.textContent = data.percent + '%';
+  const offset = 346 - (346 * data.percent / 100);
+  studentCircle.style.strokeDashoffset = offset;
+}
+
+async function loadAnnouncements() {
+  const res = await fetch('/api/announcements');
+  const data = await res.json();
+  announceList.innerHTML = data.length > 0
+ ? data.map(a => `<div class="item"><b>${a.date}:</b> ${a.text}</div>`).join('')
+    : '<div class="item">No announcements</div>';
+}
+
+async function loadSchedule() {
+  const res = await fetch('/api/schedule');
+  const data = await res.json();
+  scheduleList.innerHTML = data.length > 0
+ ? data.map(s => `<div class="item">${s.day} ${s.time} - Room ${s.room}</div>`).join('')
+    : '<div class="item">No classes scheduled</div>';
+}
+
+async function loadAssignments() {
+  const res = await fetch('/api/assignments');
+  const data = await res.json();
+  assignList.innerHTML = data.length > 0
+ ? data.map(a => `<div class="item">${a.id}. ${a.title} - Due ${a.deadline}</div>`).join('')
+    : '<div class="item">No assignments</div>';
+
+  const upcoming = data.slice(0, 3);
+  if(upcoming.length > 0) {
+    deadlineTimeline.innerHTML = upcoming.map(a => {
+      const daysLeft = Math.ceil((new Date(a.deadline) - new Date()) / (1000*60*60*24));
+      const urgency = daysLeft <= 1? '🔴' : daysLeft <= 3? '🟡' : '🟢';
+      return `<div class="timeline-item">
+        <b>${a.title}</b><br>
+        <span style="font-size: 12px; color: #888;">Due ${a.deadline} ${urgency} ${daysLeft}d left</span>
+      </div>`;
+    }).join('');
+  } else {
+    deadlineTimeline.innerHTML = '<div class="item">No upcoming deadlines</div>';
+  }
+}
+
+async function loadGrades() {
+  const res = await fetch('/api/grades');
+  const data = await res.json();
+  gradeList.innerHTML = data.length > 0
+ ? data.map(g => `<div class="item">Assign ${g.assignment_id}: ${g.score}%</div>`).join('')
+    : '<div class="item">No grades yet</div>';
+
+  drawTrend(data);
+  generateBadges(data);
+}
+
+function drawTrend(grades) {
+  const canvas = document.getElementById('trendChart');
+  const ctx = canvas.getContext('2d');
+  const scores = grades.slice(-5).map(g => g.score);
+
+  if(scores.length < 2) {
+    ctx.fillStyle = '#888';
+    ctx.font = '14px Poppins';
+    ctx.fillText('Need 2+ graded assignments', 80, 75);
+    return;
+  }
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.strokeStyle = '#667eea';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+
+  scores.forEach((score, i) => {
+    const x = (i / (scores.length - 1)) * 280 + 10;
+    const y = 140 - (score / 100) * 120;
+    if(i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+
+    ctx.fillStyle = '#667eea';
+    ctx.beginPath();
+    ctx.arc(x, y, 4, 0, Math.PI * 2);
+    ctx.fill();
+  });
+  ctx.stroke();
+
+  ctx.fillStyle = '#667eea';
+  ctx.font = '10px Poppins';
+  scores.forEach((score, i) => {
+    const x = (i / (scores.length - 1)) * 280 + 10;
+    const y = 140 - (score / 100) * 120;
+    ctx.fillText(score + '%', x - 10, y - 8);
+  });
+}
+
+function generateBadges(grades) {
+  const badges = [];
+  const avg = grades.length > 0? grades.reduce((a,b) => a + b.score, 0) / grades.length : 0;
+
+  if(avg >= 90) badges.push('<div class="badge gold">🏅 90%+ Club</div>');
+  if(grades.length > 0 && grades.every(g => g.score >= 80)) badges.push('<div class="badge green">⭐ Consistent Performer</div>');
+
+  const percent = parseInt(studentPercent.textContent);
+  if(percent >= 95) badges.push('<div class="badge purple">📅 Perfect Attendance</div>');
+
+  if(badges.length === 0) badges.push('<div class="badge" style="background: #ccc;">Keep working hard!</div>');
+
+  document.getElementById('badges').innerHTML = badges.join('');
+}
+
+async function loadRanking() {
+  const res = await fetch('/api/my_rank');
+  const data = await res.json();
+
+  rankNumber.textContent = '#' + data.rank;
+  totalStudents.textContent = data.total;
+  myAvg.textContent = data.avg + '%';
+
+  if(data.rank <= 3) {
+    rankNumber.style.background = 'linear-gradient(135deg, #ffd700, #ff8c00)';
+    rankNumber.style.webkitBackgroundClip = 'text';
+  } else if(data.rank <= 10) {
+    rankNumber.style.background = 'linear-gradient(135deg, #c0c0c0, #808080)';
+    rankNumber.style.webkitBackgroundClip = 'text';
+  }
+}
+
+async function submitWork() {
+  const formData = new FormData();
+  formData.append('assignment_id', subAssign.value);
+  formData.append('file', subFile.files[0]);
+  await fetch('/api/submit', {method: 'POST', body: formData});
+  alert('Submitted!');
+  subAssign.value = ''; subFile.value = '';
+}
+
+loadMyAttendance();
+loadAnnouncements();
+loadSchedule();
+loadAssignments();
+loadGrades();
+loadRanking();
+</script>
+</body>
+</html>
